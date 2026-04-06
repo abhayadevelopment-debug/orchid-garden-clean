@@ -1,0 +1,39 @@
+services:
+  # Strapi CMS (Backend)
+  - type: web
+    name: orchid-garden-cms
+    env: node
+    rootDir: cms
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_KEYS
+        generateValue: true
+      - key: API_TOKEN_SALT
+        generateValue: true
+      - key: ADMIN_JWT_SECRET
+        generateValue: true
+      - key: TRANSFER_TOKEN_SALT
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+    disk:
+      name: strapi-data
+      mountPath: /opt/render/project/src/cms/.tmp
+      sizeGB: 1
+
+  # Vite React App (Frontend)
+  - type: web
+    name: orchid-garden-web
+    env: static
+    rootDir: .
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_STRAPI_URL
+        fromService:
+          type: web
+          name: orchid-garden-cms
+          property: hostport
